@@ -1,0 +1,774 @@
+import { useState, useMemo } from “react”;
+
+const WEIGHTS = [125, 133, 141, 149, 157, 165, 174, 184, 197, 285];
+
+// ─── BRACKET DATA ───────────────────────────────────────────────────────────
+const RAW = {
+125: [
+[33,“Jace Schafer”,“Bloomsburg”,“23-8”],[32,“Mack Mauger”,“Missouri”,“22-14”],
+[1,“Luke Lilledahl”,“Penn State”,“20-0”],[17,“Jett Strickenberger”,“West Virginia”,“19-7”],
+[16,“Ezekiel Witt”,“North Dakota State”,“23-11”],[9,“Maximo Renteria”,“Oregon State”,“20-3”],
+[24,“Ayden Smith”,“Rutgers”,“16-11”],[25,“Kael Lauridsen”,“Nebraska”,“16-11”],
+[8,“Dean Peterson”,“Iowa”,“14-6”],[5,“Troy Spratley”,“Oklahoma State”,“16-3”],
+[28,“Andrew Binni”,“Navy”,“17-9”],[21,“Conrad Hendriksen”,“Oklahoma”,“15-12”],
+[12,“Vincent Robinson”,“NC State”,“15-4”],[13,“Stevo Poulin”,“Iowa State”,“15-7”],
+[20,“Diego Sotelo”,“Michigan”,“13-12”],[29,“Tyler Chappell”,“Pitt”,“13-13”],
+[4,“Sheldon Seymour”,“Lehigh”,“19-0”],[3,“Nic Bouzakis”,“Ohio State”,“16-2”],
+[30,“Sulayman Bah”,“Columbia”,“23-12”],[19,“Kysen Terukina”,“North Carolina”,“15-6”],
+[14,“Jacob Moran”,“Indiana”,“17-5”],[11,“Tyler Klinsky”,“Rider”,“26-3”],
+[22,“Davis Motyka”,“Penn”,“17-5”],[27,“Brady Roark”,“South Dakota State”,“21-7”],
+[6,“Jore Volk”,“Minnesota”,“22-5”],[7,“Nico Provo”,“Stanford”,“13-5”],
+[26,“Cooper Flynn”,“Chattanooga”,“18-4”],[23,“Nicolar Rivera”,“Wisconsin”,“18-7”],
+[10,“Marc-Anthony McGowan”,“Princeton”,“15-6”],[15,“Koda Holeman”,“Cal Poly”,“19-5”],
+[18,“Spencer Moore”,“Illinois”,“17-8”],[31,“Desmond Pleasant”,“Drexel”,“23-8”],
+[2,“Eddie Ventresca”,“Virginia Tech”,“19-2”],
+],
+133: [
+[33,“Carter Schmidt”,“Oklahoma”,“7-14”],[32,“Andrew Austin”,“Central Michigan”,“20-13”],
+[1,“Jax Forrest”,“Oklahoma State”,“13-0”],[17,“T.K. Davis”,“George Washington”,“24-1”],
+[16,“Zan Fugitt”,“Wisconsin”,“20-6”],[9,“Dominick Serrano”,“Northern Colorado”,“15-3”],
+[24,“Blake Boarman”,“Purdue”,“12-15”],[25,“Will Betancourt”,“Rider”,“23-8”],
+[8,“Markel Baker”,“Northern Illinois”,“26-4”],[5,“Kyler Larkin”,“Arizona State”,“18-2”],
+[28,“Garrett Grice”,“Iowa State”,“6-3”],[21,“Sean Spidle”,“Northwestern”,“15-8”],
+[12,“Evan Mougalian”,“Penn”,“21-5”],[13,“Jacob Van Dee”,“Nebraska”,“17-6”],
+[20,“Julian Farber”,“Northern Iowa”,“18-9”],[29,“Luke Willochell”,“Wyoming”,“15-10”],
+[4,“Aaron Seidel”,“Virginia Tech”,“18-1”],[3,“Marcus Blaze”,“Penn State”,“21-1”],
+[30,“Gabe Whisenhunt”,“Oregon State”,“9-8”],[19,“Gage Walker”,“Missouri”,“17-7”],
+[14,“Ethan Berginc”,“Army”,“16-6”],[11,“Tyler Ferrara”,“Cornell”,“23-7”],
+[22,“Zach Redding”,“NC State”,“12-8”],[27,“Marcel Lopez”,“SIUE”,“26-9”],
+[6,“Drake Ayala”,“Iowa”,“13-8”],[7,“Lucas Byrd”,“Illinois”,“20-2”],
+[26,“Dylan Shawver”,“Rutgers”,“20-11”],[23,“Braxton Brown”,“Maryland”,“17-9”],
+[10,“Maximilian Leete”,“American”,“16-5”],[15,“Tyler Knox”,“Stanford”,“14-5”],
+[18,“Gunner Andrick”,“West Virginia”,“24-8”],[31,“Gable Strickland”,“Lock Haven”,“26-9”],
+[2,“Ben Davino”,“Ohio State”,“27-1”],
+],
+141: [
+[33,“Aldo Hernandez”,“Appalachian State”,“18-14”],[32,“Matthew Martino”,“Princeton”,“15-15”],
+[1,“Jesse Mendez”,“Ohio State”,“22-0”],[17,“Caedyn Ricciardi”,“Navy”,“18-8”],
+[16,“Ryan Jack”,“NC State”,“15-7”],[9,“Joey Olivieri”,“Rutgers”,“19-2”],
+[24,“Nash Singleton”,“Oregon State”,“15-7”],[25,“Tom Crook”,“Virginia Tech”,“20-12”],
+[8,“Vance Vombaur”,“Minnesota”,“21-6”],[5,“Luke Stanich”,“Lehigh”,“13-0”],
+[28,“Pierson Manville”,“Arizona State”,“17-9”],[21,“Tyler Wells”,“Oklahoma”,“16-9”],
+[12,“Luke Simcox”,“North Carolina”,“16-6”],[13,“Wyatt Henson”,“Lock Haven”,“24-5”],
+[20,“Julian Tagg”,“South Dakota State”,“18-6”],[29,“Jordan Titus”,“West Virginia”,“16-14”],
+[4,“Anthony Echemendia”,“Iowa State”,“19-3”],[3,“Brock Hardy”,“Nebraska”,“20-5”],
+[30,“Dario Lemus”,“Maryland”,“17-13”],[19,“Haiden Drury”,“Utah Valley”,“21-9”],
+[14,“Braeden Davis”,“Penn State”,“12-5”],[11,“CJ Composto”,“Penn”,“16-4”],
+[22,“Lorenzo Frezza”,“Columbia”,“23-10”],[27,“Gable Porter”,“Virginia”,“20-8”],
+[6,“Vince Cornella”,“Cornell”,“19-1”],[7,“Nasir Bailey”,“Iowa”,“14-7”],
+[26,“Braden Basile”,“Army”,“17-6”],[23,“Dylan Chappell”,“Bucknell”,“21-10”],
+[10,“Jack Consiglio”,“Stanford”,“14-5”],[15,“Elijah Griffin”,“Rider”,“26-7”],
+[18,“Carter Nogle”,“Air Force”,“25-8”],[31,“Billy DeKraker”,“Northwestern”,“15-12”],
+[2,“Sergio Vega”,“Oklahoma State”,“19-0”],
+],
+149: [
+[33,“Austin McBurney”,“Brown”,“21-13”],[32,“Clayton Jones”,“Michigan State”,“11-15”],
+[1,“Shayne Van Ness”,“Penn State”,“21-0”],[17,“Lucas Kapusta”,“Lock Haven”,“25-4”],
+[16,“Jacob Frost”,“Iowa State”,“17-7”],[9,“David Evans”,“Utah Valley”,“20-5”],
+[24,“Andrew Clark”,“Rutgers”,“16-10”],[25,“Michael Gioffre”,“Illinois”,“16-10”],
+[8,“Casey Swiderski”,“Oklahoma State”,“14-5”],[5,“Koy Buesgens”,“NC State”,“21-3”],
+[28,“Kade Brown”,“Pitt”,“14-8”],[21,“Gabe Willochell”,“Wyoming”,“17-8”],
+[12,“Carter Young”,“Maryland”,“15-4”],[13,“Joseph Zargo”,“Wisconsin”,“18-6”],
+[20,“Chance Lamer”,“Nebraska”,“17-8”],[29,“Kaden Cassidy”,“George Mason”,“15-4”],
+[4,“Collin Gaj”,“Virginia Tech”,“20-8”],[3,“Cross Wasilewski”,“Penn”,“24-3”],
+[30,“Dylan Layton”,“Rider”,“25-9”],[19,“Brock Herman”,“Little Rock”,“13-3”],
+[14,“Caleb Rathjen”,“Northern Iowa”,“9-6”],[11,“Lachlan McNeil”,“Michigan”,“17-6”],
+[22,“Eligh Rivera”,“Princeton”,“13-9”],[27,“Andre Gonzales”,“Cal Poly”,“17-11”],
+[6,“Caleb Tyus”,“SIUE”,“22-2”],[7,“Ethan Stiles”,“Ohio State”,“15-5”],
+[26,“Anderson Heap”,“Davidson”,“20-9”],[23,“Max Petersen”,“North Dakota State”,“15-8”],
+[10,“Aden Valencia”,“Stanford”,“16-7”],[15,“Ryder Block”,“Iowa”,“13-8”],
+[18,“Eugene Harney”,“Morgan State”,“28-4”],[31,“Ryan Michaels”,“Edinboro”,“24-9”],
+[2,“Jaxon Joy”,“Cornell”,“24-1”],
+],
+157: [
+[33,“Yannis Charles”,“Morgan State”,“5-8”],[32,“Jeb Prechtel”,“Bellarmine”,“18-14”],
+[1,“PJ Duke”,“Penn State”,“19-1”],[17,“Luke Mechler”,“Wisconsin”,“18-8”],
+[16,“Cael Swensen”,“South Dakota State”,“24-7”],[9,“Daniel Cardenas”,“Stanford”,“17-3”],
+[24,“Jaivon Jones”,“Little Rock”,“19-9”],[25,“Mason Shrader”,“Central Michigan”,“24-10”],
+[8,“Brandon Cannon”,“Ohio State”,“18-2”],[5,“Landon Robideau”,“Oklahoma State”,“16-2”],
+[28,“Gavin Drexler”,“North Dakota State”,“16-10”],[21,“Charlie Millard”,“Minnesota”,“18-9”],
+[12,“Vinny Zerban”,“Iowa State”,“15-4”],[13,“Derek Raike”,“Ohio”,“21-5”],
+[20,“Jimmy Harrington”,“Harvard”,“21-8”],[29,“Bryce Lowery”,“Indiana”,“12-11”],
+[4,“Kaleb Larkin”,“Arizona State”,“24-2”],[3,“Meyer Shapiro”,“Cornell”,“15-1”],
+[30,“Laird Root”,“North Carolina”,“16-11”],[19,“Kai Owen”,“Columbia”,“18-7”],
+[14,“Ethen Miller”,“Virginia Tech”,“16-6”],[11,“Ty Watters”,“West Virginia”,“22-3”],
+[22,“Colton Washleski”,“Virginia”,“20-10”],[27,“Dylan Evans”,“Pitt”,“21-8”],
+[6,“Jude Swisher”,“Penn”,“20-3”],[7,“Kannon Webster”,“Illinois”,“20-4”],
+[26,“Jonathan Ley”,“Navy”,“26-12”],[23,“Kaleb Burgess”,“Buffalo”,“18-7”],
+[10,“Logan Rozynski”,“Lehigh”,“13-3”],[15,“Cameron Catrabone”,“Michigan”,“18-8”],
+[18,“DJ McGee”,“George Mason”,“24-4”],[31,“Garrett McChesney”,“Edinboro”,“12-14”],
+[2,“Antrell Taylor”,“Nebraska”,“22-3”],
+],
+165: [
+[33,“Ryan Vigil”,“VMI”,“14-9”],[32,“Cody Walsh”,“Drexel”,“27-13”],
+[1,“Mitchell Mesenbrink”,“Penn State”,“22-0”],[17,“Braeden Scoles”,“Illinois”,“16-9”],
+[16,“Paddy Gallagher”,“Ohio State”,“15-8”],[9,“Bryce Hepner”,“North Carolina”,“15-4”],
+[24,“Sean Seefeldt”,“Penn”,“20-7”],[25,“Mac Church”,“Virginia Tech”,“24-10”],
+[8,“Matty Bianchi”,“Little Rock”,“19-2”],[5,“LaDarion Lockett”,“Oklahoma State”,“16-2”],
+[28,“Cody Goebel”,“Wisconsin”,“12-11”],[21,“Brock Woodcock”,“SIUE”,“28-9”],
+[12,“Cesar Alvan”,“Columbia”,“27-8”],[13,“Andrew Sparks”,“Minnesota”,“19-6”],
+[20,“Ty Whalen”,“Princeton”,“20-7”],[29,“Ryan Burgos”,“Edinboro”,“20-7”],
+[4,“Nicco Ruiz”,“Arizona State”,“23-5”],[3,“Mikey Caliendo”,“Iowa”,“18-4”],
+[30,“Thomas Snipes”,“The Citadel”,“22-7”],[19,“Noah Mulvaney”,“Bucknell”,“25-7”],
+[14,“Andrew Barbosa”,“Rutgers”,“18-8”],[11,“Ryder Downey”,“Northern Iowa”,“21-5”],
+[22,“Matthew Olguin”,“Oregon State”,“17-5”],[27,“EJ Parco”,“Stanford”,“12-7”],
+[6,“LJ Araujo”,“Nebraska”,“18-8”],[7,“Max Brignola”,“Lehigh”,“17-4”],
+[26,“Tyler Lillard”,“Indiana”,“12-9”],[23,“Chris Earnest”,“Kent State”,“18-6”],
+[10,“Will Denny”,“NC State”,“16-4”],[15,“Connor Euton”,“Iowa State”,“17-7”],
+[18,“Gunner Filipowicz”,“Army”,“19-6”],[31,“Jared Keslar”,“Pitt”,“15-13”],
+[2,“Joey Blaze”,“Purdue”,“22-1”],
+],
+174: [
+[33,“Grant O’Dell”,“Bellarmine”,“24-8”],[32,“Luke Condon”,“Wisconsin”,“13-13”],
+[1,“Levi Haines”,“Penn State”,“21-0”],[17,“Jared Simma”,“Northern Iowa”,“14-9”],
+[16,“Nick Fine”,“Columbia”,“24-8”],[9,“Beau Mantanona”,“Michigan”,“21-7”],
+[24,“Garrett Thompson”,“Ohio”,“16-3”],[25,“Sergio Desiante”,“Virginia Tech”,“20-13”],
+[8,“Alex Facundo”,“Oklahoma State”,“16-6”],[5,“Patrick Kennedy”,“Iowa”,“18-4”],
+[28,“Holden Garcia”,“Princeton”,“21-10”],[21,“Lenny Pinto”,“Rutgers”,“13-10”],
+[12,“Carter Schubert”,“Oklahoma”,“19-6”],[13,“Carter Baer”,“Binghamton”,“18-4”],
+[20,“Daschle Lamer”,“Oregon State”,“19-3”],[29,“Avery Bassett”,“Lock Haven”,“22-7”],
+[4,“Carson Kharchla”,“Ohio State”,“18-4”],[3,“Christopher Minto”,“Nebraska”,“20-5”],
+[30,“Riley Davis”,“Wyoming”,“11-10”],[19,“Logan Messer”,“George Mason”,“26-6”],
+[14,“Moses Espinoza-Owens”,“South Dakota State”,“27-8”],[11,“MJ Gaitan”,“Iowa State”,“16-6”],
+[22,“Brody Baumann”,“Purdue”,“16-8”],[27,“Collin Carrigan”,“North Carolina”,“13-10”],
+[6,“Matty Singleton”,“NC State”,“16-3”],[7,“Cam Steed”,“Missouri”,“15-5”],
+[26,“Derek Gilcher”,“Indiana”,“14-10”],[23,“Luca Augustine”,“Pitt”,“12-6”],
+[10,“Myles Takats”,“Bucknell”,“22-6”],[15,“Danny Wask”,“Navy”,“22-4”],
+[18,“Colin Kelly”,“Illinois”,“18-8”],[31,“Cael Valencia”,“Arizona State”,“16-10”],
+[2,“Simon Ruiz”,“Cornell”,“16-0”],
+],
+184: [
+[33,“Sam Goin”,“Indiana”,“12-8”],[32,“Caleb Uhlenhopp”,“Utah Valley”,“16-14”],
+[1,“Rocco Welsh”,“Penn State”,“20-0”],[17,“Ian Bush”,“West Virginia”,“19-10”],
+[16,“Rylan Rogers”,“Lehigh”,“18-6”],[9,“Chris Moore”,“Illinois”,“18-10”],
+[24,“Joe Curtis”,“Columbia”,“26-2”],[25,“Malachi DuVall”,“George Mason”,“24-5”],
+[8,“Silas Allred”,“Nebraska”,“17-7”],[5,“Brock Mantanona”,“Michigan”,“19-6”],
+[28,“Abraham Wojcikiewicz”,“Stanford”,“17-11”],[21,“Tomas Brooker”,“Appalachian State”,“26-8”],
+[12,“Dylan Fishback”,“Ohio State”,“18-8”],[13,“Isaac Dean”,“Iowa State”,“17-7”],
+[20,“Brian Soldano”,“Oklahoma”,“13-8”],[29,“Nick Fox”,“Northern Iowa”,“12-5”],
+[4,“James Conway”,“Franklin & Marshall”,“32-2”],[3,“Max McEnelly”,“Minnesota”,“19-2”],
+[30,“Tyler Bienus”,“Bucknell”,“19-14”],[19,“Jared McGill”,“Edinboro”,“17-3”],
+[14,“Jaden Bullock”,“Virginia Tech”,“20-10”],[11,“Shane Cartagena-Walsh”,“Rutgers”,“24-8”],
+[22,“Zack Ryder”,“Oklahoma State”,“12-8”],[27,“Aidan Brenot”,“North Dakota State”,“16-9”],
+[6,“Eddie Neitenbach”,“Wyoming”,“20-6”],[7,“Angelo Ferrari”,“Iowa”,“11-3”],
+[26,“Chase Kranitz”,“Pitt”,“15-9”],[23,“Ceasar Garza”,“Cal Poly”,“18-2”],
+[10,“Caleb Campos”,“American”,“25-6”],[15,“Sal Perrine”,“Ohio”,“19-4”],
+[18,“Jake Dailey”,“North Carolina”,“18-4”],[31,“Mahonri Rushton”,“Northern Colorado”,“17-14”],
+[2,“Aeoden Sinclair”,“Missouri”,“30-1”],
+],
+197: [
+[33,“Karson Tompkins”,“Air Force”,“21-12”],[32,“Blake Schaffer”,“Kent State”,“22-9”],
+[1,“Josh Barr”,“Penn State”,“19-0”],[17,“Dillon Bechtold”,“Bucknell”,“15-4”],
+[16,“Branson John”,“Maryland”,“25-7”],[9,“Angelo Posada”,“Stanford”,“16-5”],
+[24,“Brock Zurawski”,“Rider”,“22-5”],[25,“Evan Bates”,“Missouri”,“21-9”],
+[8,“DJ Parker”,“Oklahoma”,“19-8”],[5,“Joey Novak”,“Wyoming”,“17-3”],
+[28,“Kael Wisler”,“Michigan State”,“25-10”],[21,“Rune Lawrence”,“West Virginia”,“17-11”],
+[12,“Luke Geog”,“Ohio State”,“16-7”],[13,“Bennett Berge”,“South Dakota State”,“16-5”],
+[20,“Wyatt Ingham”,“Wisconsin”,“17-8”],[29,“Colton Hawks”,“Arizona State”,“7-9”],
+[4,“Sonny Sasso”,“Virginia Tech”,“25-5”],[3,“Stephen Little”,“Little Rock”,“15-2”],
+[30,“Kade Rule”,“Chattanooga”,“18-5”],[19,“Zayne Lehman”,“Ohio”,“19-2”],
+[14,“Gabe Sollars”,“Indiana”,“15-10”],[11,“Camden McDanel”,“Nebraska”,“20-6”],
+[22,“Devin Wasley”,“North Dakota State”,“21-10”],[27,“Gabe Arnold”,“Iowa”,“18-7”],
+[6,“Justin Rademacher”,“Oregon State”,“23-3”],[7,“Cody Merrill”,“Oklahoma State”,“17-4”],
+[26,“Ben Vanadia”,“Purdue”,“15-10”],[23,“Mikey Squires”,“Binghamton”,“19-3”],
+[10,“Mac Stout”,“Pitt”,“19-4”],[15,“Remy Cotton”,“Rutgers”,“18-7”],
+[18,“Andrew Reall”,“Brown”,“34-4”],[31,“Kael Bennie”,“Utah Valley”,“15-16”],
+[2,“Rocky Elam”,“Iowa State”,“18-0”],
+],
+285: [
+[33,“Mason Rebuck”,“Bloomsburg”,“22-8”],[32,“Emmanuel Ulrich”,“American”,“21-14”],
+[1,“Yonger Bastida”,“Iowa State”,“25-0”],[17,“Vincent Mueller”,“Columbia”,“25-6”],
+[16,“Jimmy Mullen”,“Virginia Tech”,“22-7”],[9,“Cole Mirasola”,“Penn State”,“17-6”],
+[24,“Connor Barket”,“Duke”,“23-7”],[25,“Alex Semenenko”,“Brown”,“25-7”],
+[8,“Ben Kueter”,“Iowa”,“9-7”],[5,“Nick Feldman”,“Ohio State”,“23-5”],
+[28,“Jarrett Stoner”,“Missouri”,“23-14”],[21,“Juan Mora”,“Oklahoma”,“19-7”],
+[12,“Braxton Amos”,“Wisconsin”,“20-7”],[13,“Spencer Lanosga”,“Navy”,“20-8”],
+[20,“Dayton Pitzer”,“Pitt”,“16-6”],[29,“Luke Rasmussen”,“South Dakota State”,“11-11”],
+[4,“AJ Ferrari”,“Nebraska”,“15-3”],[3,“Taye Ghadiali”,“Michigan”,“23-2”],
+[30,“Jack Forbes”,“Utah Valley”,“19-12”],[19,“Nate Schon”,“Drexel”,“18-5”],
+[14,“Koy Hopke”,“Minnesota”,“20-9”],[11,“Devon Dawson”,“Northern Illinois”,“31-4”],
+[22,“Trevor Tinker”,“Cal Poly”,“11-4”],[27,“Hunter Catka”,“Rutgers”,“20-9”],
+[6,“Nathan Taylor”,“Lehigh”,“16-3”],[7,“Konner Doucet”,“Oklahoma State”,“17-3”],
+[26,“Luke Luffman”,“Illinois”,“14-7”],[23,“Stephan Monchery”,“Appalachian State”,“23-7”],
+[10,“David Szuba”,“Arizona State”,“22-9”],[15,“Brady Colbert”,“Army”,“18-6”],
+[18,“Christian Carroll”,“Wyoming”,“19-6”],[31,“Brenan Morgan”,“Virginia”,“13-10”],
+[2,“Isaac Trumble”,“NC State”,“16-0”],
+],
+};
+
+function makeW(a){return{seed:a[0],name:a[1],team:a[2],record:a[3]}}
+function getData(wt){return RAW[wt].map(makeW)}
+
+// ─── TEAM COLORS ────────────────────────────────────────────────────────────
+const TC={“Penn State”:[”#041E42”,”#fff”],“Ohio State”:[”#BB0000”,”#fff”],“Oklahoma State”:[”#FF6600”,”#000”],“Iowa”:[”#FFCD00”,”#000”],“Iowa State”:[”#C8102E”,”#fff”],“Nebraska”:[”#E41C38”,”#fff”],“Cornell”:[”#B31B1B”,”#fff”],“Virginia Tech”:[”#630031”,”#fff”],“NC State”:[”#CC0000”,”#fff”],“Michigan”:[”#00274C”,”#FFCB05”],“Minnesota”:[”#7A0019”,”#FFCD00”],“Arizona State”:[”#8C1D40”,”#FFC627”],“Missouri”:[”#F1B82D”,”#000”],“Illinois”:[”#E84A27”,”#fff”],“Lehigh”:[”#653819”,”#fff”],“Purdue”:[”#000”,”#CEB888”],“Stanford”:[”#8C1515”,”#fff”],“Wisconsin”:[”#C5050C”,”#fff”],“Oklahoma”:[”#841617”,”#fff”],“Rutgers”:[”#CC0033”,”#fff”],“North Carolina”:[”#7BAFD4”,”#13294B”],“Indiana”:[”#990000”,”#fff”],“Rider”:[”#9E1B32”,”#fff”],“Princeton”:[”#FF6600”,”#000”],“Oregon State”:[”#D73F09”,”#000”],“Northern Illinois”:[”#BA0C2F”,”#fff”],“Northern Colorado”:[”#013C65”,”#fff”],“American”:[”#C41230”,”#fff”],“Army”:[”#000”,”#D4BF93”],“Penn”:[”#011F5B”,”#fff”],“SIUE”:[”#CC0000”,”#fff”],“Pitt”:[”#003594”,”#FFB81C”],“Columbia”:[”#B9D9EB”,”#003865”],“Cal Poly”:[”#154734”,”#C7A732”],“North Dakota State”:[”#0A5640”,”#FFC72C”],“Wyoming”:[”#492F24”,”#FFC425”],“Little Rock”:[”#9D2235”,”#fff”],“Binghamton”:[”#005A43”,”#fff”],“South Dakota State”:[”#0033A0”,”#FFD100”],“Lock Haven”:[”#862633”,”#fff”],“Maryland”:[”#E03A3E”,”#FFD520”],“Bucknell”:[”#E87722”,”#003865”],“Navy”:[”#00205B”,”#C5B783”],“West Virginia”:[”#002855”,”#EAAA00”],“Ohio”:[”#00694E”,”#fff”],“Northern Iowa”:[”#4B116F”,”#FFCC00”],“Franklin & Marshall”:[”#003478”,”#fff”],“Utah Valley”:[”#275D38”,”#fff”],“Bloomsburg”:[”#8B2332”,”#fff”],“Central Michigan”:[”#6A0032”,”#FFC82E”],“George Washington”:[”#033C5A”,”#fff”],“Northwestern”:[”#4E2A84”,”#fff”],“Air Force”:[”#003087”,”#fff”],“Chattanooga”:[”#00386B”,”#E0AA0F”],“Drexel”:[”#07294D”,”#FFC600”],“George Mason”:[”#006633”,”#FFCC33”],“Edinboro”:[”#B4232F”,”#fff”],“VMI”:[”#C41E3A”,”#fff”],“The Citadel”:[”#0072CE”,”#fff”],“Kent State”:[”#002664”,”#F0AB00”],“Buffalo”:[”#005BBB”,”#fff”],“Morgan State”:[”#003DA5”,”#FF6600”],“Bellarmine”:[”#003366”,”#CC0000”],“Appalachian State”:[”#222”,”#FFCC00”],“Virginia”:[”#232D4B”,”#F84C1E”],“Duke”:[”#003087”,”#fff”],“Brown”:[”#4E3629”,”#fff”],“Michigan State”:[”#18453B”,”#fff”],“Davidson”:[”#BA0C2F”,”#fff”],“Harvard”:[”#A51C30”,”#fff”]};
+const tBg=t=>(TC[t]||[”#555”,”#fff”])[0];
+const tFg=t=>(TC[t]||[”#555”,”#fff”])[1];
+
+// Win types and their bonus points
+const WIN_TYPES = { D: { label: “D”, full: “Decision”, bonus: 0 }, M: { label: “M”, full: “Major Dec”, bonus: 1 }, TF: { label: “TF”, full: “Tech Fall”, bonus: 1.5 }, F: { label: “F”, full: “Fall”, bonus: 2 } };
+const PLACE_PTS = { 1:16, 2:12, 3:10, 4:9, 5:7, 6:6, 7:4, 8:3 };
+
+// ─── SIMULATE ───────────────────────────────────────────────────────────────
+function simulate(wt, pickFn) {
+const ws = {}; getData(wt).forEach(w=>{ws[w.seed]=w});
+const r = { champ:{}, conso:{}, places:{}, matchOrder:[] };
+const doMatch = (a,b,id,isConso) => {
+const {winner,winType} = pickFn(a,b,id,isConso);
+r.matchOrder.push({a,b,winner,winType,id,isConso});
+return {winner, loser: winner.seed===a.seed?b:a, winType};
+};
+// Pigtail
+const pig = doMatch(ws[33],ws[32],“PIG”,false);
+r.champ.pigtail = pig;
+// R1
+const r1p = [[ws[1],pig.winner],[ws[16],ws[17]],[ws[9],ws[24]],[ws[8],ws[25]],[ws[5],ws[28]],[ws[12],ws[21]],[ws[13],ws[20]],[ws[4],ws[29]],[ws[3],ws[30]],[ws[14],ws[19]],[ws[11],ws[22]],[ws[6],ws[27]],[ws[7],ws[26]],[ws[10],ws[23]],[ws[15],ws[18]],[ws[2],ws[31]]];
+const r1w=[],r1l=[]; r.champ.r1=[];
+r1p.forEach(([a,b],i)=>{const m=doMatch(a,b,`R1-${i}`,false);r1w.push(m.winner);r1l.push(m.loser);r.champ.r1.push(m);});
+// R2
+const r2w=[],r2l=[]; r.champ.r2=[];
+for(let i=0;i<8;i++){const m=doMatch(r1w[i*2],r1w[i*2+1],`R2-${i}`,false);r2w.push(m.winner);r2l.push(m.loser);r.champ.r2.push(m);}
+// QF
+const qfw=[],qfl=[]; r.champ.qf=[];
+for(let i=0;i<4;i++){const m=doMatch(r2w[i*2],r2w[i*2+1],`QF-${i}`,false);qfw.push(m.winner);qfl.push(m.loser);r.champ.qf.push(m);}
+// SF
+const sfw=[],sfl=[]; r.champ.sf=[];
+for(let i=0;i<2;i++){const m=doMatch(qfw[i*2],qfw[i*2+1],`SF-${i}`,false);sfw.push(m.winner);sfl.push(m.loser);r.champ.sf.push(m);}
+// Finals
+const fin=doMatch(sfw[0],sfw[1],“FIN”,false); r.champ.finals=fin;
+r.places[1]=fin.winner; r.places[2]=fin.loser;
+
+// ─── CONSOLATION ────────────────────────────────────────────────────────
+// Conso pigtail: pigtail loser vs R1-0 loser
+const cpig=doMatch(pig.loser,r1l[0],“C-PIG”,true); r.conso.pigtail=cpig;
+const cr1e=[…r1l]; cr1e[0]=cpig.winner;
+// Conso R1: cross bracket top[i] vs bottom[15-i]
+const cr1w=[]; r.conso.r1=[];
+for(let i=0;i<8;i++){const m=doMatch(cr1e[i],cr1e[15-i],`CR1-${i}`,true);cr1w.push(m.winner);r.conso.r1.push(m);}
+// Conso R2: R2 losers vs CR1 winners (cross)
+const cr2w=[]; r.conso.r2=[];
+for(let i=0;i<8;i++){const m=doMatch(r2l[i],cr1w[7-i],`CR2-${i}`,true);cr2w.push(m.winner);r.conso.r2.push(m);}
+// Conso QF (blood round)
+const cqfw=[],cqfl=[]; r.conso.qf=[];
+for(let i=0;i<4;i++){const m=doMatch(cr2w[i*2],cr2w[i*2+1],`CQF-${i}`,true);cqfw.push(m.winner);cqfl.push(m.loser);r.conso.qf.push(m);}
+// Conso SF: QF losers (champ) vs CQF winners (cross)
+const csfw=[],csfl=[]; r.conso.sf=[];
+for(let i=0;i<4;i++){const m=doMatch(qfl[i],cqfw[3-i],`CSF-${i}`,true);csfw.push(m.winner);csfl.push(m.loser);r.conso.sf.push(m);}
+// Conso Finals
+const cfinw=[],cfinl=[]; r.conso.finals=[];
+for(let i=0;i<2;i++){const m=doMatch(csfw[i*2],csfw[i*2+1],`CF-${i}`,true);cfinw.push(m.winner);cfinl.push(m.loser);r.conso.finals.push(m);}
+// 3rd semi: SF losers vs conso final winners (cross)
+const tsw=[],tsl=[]; r.conso.thirdSemi=[];
+for(let i=0;i<2;i++){const m=doMatch(sfl[i],cfinw[1-i],`3S-${i}`,true);tsw.push(m.winner);tsl.push(m.loser);r.conso.thirdSemi.push(m);}
+// 3rd
+const third=doMatch(tsw[0],tsw[1],“3RD”,true); r.conso.thirdPlace=third;
+r.places[3]=third.winner; r.places[4]=third.loser;
+// 5th
+const fifth=doMatch(tsl[0],tsl[1],“5TH”,true); r.conso.fifthPlace=fifth;
+r.places[5]=fifth.winner; r.places[6]=fifth.loser;
+// 7th
+const seventh=doMatch(cfinl[0],cfinl[1],“7TH”,true); r.conso.seventhPlace=seventh;
+r.places[7]=seventh.winner; r.places[8]=seventh.loser;
+
+return r;
+}
+
+// Chalk: higher seed wins by decision
+function chalkPick(a,b){return{winner:a.seed<=b.seed?a:b,winType:“D”};}
+// Random with random win types
+function randomPick(a,b){
+const aS=34-a.seed,bS=34-b.seed;
+const w=Math.random()*(aS+bS)<aS?a:b;
+const r=Math.random(); const wt=r<0.55?“D”:r<0.75?“M”:r<0.9?“TF”:“F”;
+return{winner:w,winType:wt};
+}
+
+// ─── SCORING ────────────────────────────────────────────────────────────────
+function calcScores(allResults){
+const scores={};
+const add=(t,p)=>{scores[t]=(scores[t]||0)+p;};
+WEIGHTS.forEach(wt=>{
+const r=allResults[wt]; if(!r)return;
+r.matchOrder.forEach(m=>{
+if(!m.winner)return;
+const adv=m.isConso?0.5:1;
+add(m.winner.team, adv);
+// Bonus points for win type
+const bonus=WIN_TYPES[m.winType]?.bonus||0;
+if(bonus>0) add(m.winner.team, bonus);
+});
+for(let p=1;p<=8;p++){if(r.places[p])add(r.places[p].team, PLACE_PTS[p]);}
+});
+return scores;
+}
+
+// ─── MAIN APP ─────────────────────────────────────────────────────────────
+export default function App(){
+const[allResults,setAllResults]=useState({});
+const[simMode,setSimMode]=useState(null);
+const[manualWeight,setManualWeight]=useState(125);
+const[manualPicks,setManualPicks]=useState({}); // key => {seed, winType}
+const[view,setView]=useState(“home”);
+
+function runChalk(){
+const res={}; WEIGHTS.forEach(wt=>{res[wt]=simulate(wt,chalkPick);}); setAllResults(res); setSimMode(“chalk”); setView(“results”);
+}
+function runRandom(){
+const res={}; WEIGHTS.forEach(wt=>{res[wt]=simulate(wt,randomPick);}); setAllResults(res); setSimMode(“random”); setView(“results”);
+}
+
+// Manual sim engine
+function runManualForWeight(wt, picks){
+let matchList=[];
+const fn=(a,b,id,isConso)=>{
+const key=`${wt}-${id}`;
+matchList.push({a,b,id:key,label:id,isConso});
+const p=picks[key];
+if(p!==undefined) return{winner:p.seed===a.seed?a:b, winType:p.winType};
+throw{stopped:true,matchList,cur:matchList.length-1};
+};
+try{const result=simulate(wt,fn);return{complete:true,result,matchList};}
+catch(e){if(e.stopped)return{complete:false,matchList:e.matchList,cur:e.cur};throw e;}
+}
+
+function handlePick(matchId, seed, winType){
+setManualPicks(prev=>{
+const cur=prev[matchId];
+// If clicking same wrestler with same win type → UNSELECT
+if(cur && cur.seed===seed && cur.winType===winType){
+const next={…prev}; delete next[matchId];
+// Also clear all downstream picks
+clearDownstream(next, matchId);
+return next;
+}
+// If changing wrestler, clear downstream
+const next={…prev};
+if(cur && cur.seed!==seed) clearDownstream(next, matchId);
+next[matchId]={seed,winType};
+return next;
+});
+}
+
+function handleUnselect(matchId){
+setManualPicks(prev=>{
+const next={…prev}; delete next[matchId];
+clearDownstream(next, matchId);
+return next;
+});
+}
+
+// Clear all picks that come after a given matchId in the sequential order
+function clearDownstream(picks, matchId){
+// We need to figure out which picks are “after” this one.
+// Since matches are sequential, we find the weight prefix and clear all matches
+// that were picked after this one. Simplest: re-run simulation up to this point,
+// then remove all picks that don’t appear in the valid match list.
+const wt=parseInt(matchId.split(”-”)[0]);
+const validKeys=new Set();
+const fn=(a,b,id)=>{
+const key=`${wt}-${id}`;
+validKeys.add(key);
+const p=picks[key];
+if(p!==undefined) return{winner:p.seed===a.seed?a:b, winType:p.winType};
+throw{stopped:true};
+};
+try{simulate(wt,fn);}catch(e){}
+// Remove any picks for this weight that aren’t in validKeys
+Object.keys(picks).forEach(k=>{
+if(k.startsWith(`${wt}-`) && !validKeys.has(k)) delete picks[k];
+});
+}
+
+const manualState=useMemo(()=>{
+if(view!==“manual”)return null;
+return runManualForWeight(manualWeight, manualPicks);
+},[manualWeight, manualPicks, view]);
+
+function completeManualWeight(){
+if(!manualState?.complete)return;
+setAllResults(prev=>({…prev,[manualWeight]:manualState.result}));
+const idx=WEIGHTS.indexOf(manualWeight);
+if(idx<WEIGHTS.length-1) setManualWeight(WEIGHTS[idx+1]);
+else{setSimMode(“manual”);setView(“results”);}
+}
+
+const scores=useMemo(()=>calcScores(allResults),[allResults]);
+const sorted=useMemo(()=>Object.entries(scores).sort((a,b)=>b[1]-a[1]),[scores]);
+
+// ─── WIN TYPE PICKER COMPONENT ──────────────────────────────────────────
+function WinTypePicker({matchId, wrestler, isConso, currentPick}){
+const isThisWrestler = currentPick?.seed===wrestler.seed;
+return(
+<div style={{display:“flex”,gap:2,marginTop:2}}>
+{Object.entries(WIN_TYPES).map(([key,wt])=>{
+const active=isThisWrestler && currentPick?.winType===key;
+return(
+<button key={key} onClick={()=>handlePick(matchId, wrestler.seed, key)}
+title={wt.full + (wt.bonus>0?` (+${wt.bonus} bonus)`:” (no bonus)”)}
+style={{
+padding:“2px 6px”,borderRadius:3,fontSize:9,fontWeight:700,fontFamily:“inherit”,
+cursor:“pointer”,transition:“all 0.1s”,
+background:active?”#4ADE80”:isThisWrestler?“rgba(74,222,128,0.15)”:“rgba(255,255,255,0.06)”,
+color:active?”#000”:isThisWrestler?”#4ADE80”:”#666”,
+border:active?“1px solid #4ADE80”:“1px solid rgba(255,255,255,0.08)”,
+}}>
+{key}
+</button>
+);
+})}
+</div>
+);
+}
+
+// ─── MATCH CARD ─────────────────────────────────────────────────────────
+function MatchCard({match, pickable, showWinTypes}){
+if(!match)return null;
+const{a,b,id,label,isConso}=match;
+const pick=manualPicks[id];
+const isAPicked=pick&&pick.seed===a.seed;
+const isBPicked=pick&&pick.seed===b.seed;
+
+```
+const Slot=({w,picked,other})=>{
+  if(!w) return (<div style={{...s.slot,opacity:0.2,fontSize:9}}>TBD</div>);
+  return(
+    <div style={{display:"flex",flexDirection:"column",gap:0}}>
+      <div style={{
+        ...s.slot,
+        background:picked?tBg(w.team):"rgba(255,255,255,0.04)",
+        color:picked?tFg(w.team):other?"#444":"#ccc",
+        border:picked?"2px solid #4ADE80":"2px solid transparent",
+        opacity:other?0.3:1,
+      }}>
+        <span style={s.seedBadge}>{w.seed}</span>
+        <span style={{flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontSize:10,fontWeight:600}}>{w.name}</span>
+        <span style={{fontSize:8,opacity:0.5}}>{w.team}</span>
+        {picked&&<span style={{fontSize:8,fontWeight:800,color:"#4ADE80",background:"rgba(0,0,0,0.3)",padding:"0 3px",borderRadius:2}}>
+          {pick.winType}
+        </span>}
+      </div>
+      {showWinTypes && pickable && <WinTypePicker matchId={id} wrestler={w} isConso={isConso} currentPick={pick}/>}
+    </div>
+  );
+};
+
+return(
+  <div style={{...s.matchCard,borderLeft:`2px solid ${isConso?"#F59E0B":"#818CF8"}`}}>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+      <div style={{fontSize:7,color:isConso?"#B45309":"#6366F1",fontWeight:700,letterSpacing:0.5}}>{label}</div>
+      {pick&&<button onClick={()=>handleUnselect(id)}
+        title="Undo pick"
+        style={{fontSize:8,color:"#888",background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.1)",
+          borderRadius:3,padding:"0 4px",cursor:"pointer",fontFamily:"inherit",lineHeight:"14px"}}>
+        ✕
+      </button>}
+    </div>
+    <Slot w={a} picked={isAPicked} other={isBPicked}/>
+    <div style={{fontSize:7,color:"#333",textAlign:"center"}}>vs</div>
+    <Slot w={b} picked={isBPicked} other={isAPicked}/>
+  </div>
+);
+```
+
+}
+
+// ─── HOME ───────────────────────────────────────────────────────────────
+if(view===“home”){
+return(
+<div style={s.page}><Fonts/>
+<div style={{maxWidth:700,margin:“0 auto”,textAlign:“center”}}>
+<div style={s.tag}>2026 NCAA DI WRESTLING CHAMPIONSHIPS</div>
+<h1 style={s.title}>BRACKET SIMULATOR</h1>
+<p style={{color:”#888”,fontSize:11,marginBottom:24,lineHeight:1.5}}>
+Full 33-man championship + consolation brackets<br/>
+Win type scoring (D / M / TF / F) · All-American tracking · Accurate team points
+</p>
+<div style={{display:“flex”,flexDirection:“column”,gap:8,maxWidth:380,margin:“0 auto”}}>
+<button onClick={runChalk} style={{…s.btn,background:“linear-gradient(135deg,#4ADE80,#22D3EE)”,color:”#000”}}>
+⚡ CHALK — Higher Seed Wins (all decisions)
+</button>
+<button onClick={runRandom} style={{…s.btn,background:“linear-gradient(135deg,#F59E0B,#EF4444)”,color:”#000”}}>
+🎲 RANDOM — Seed-Weighted + Random Win Types
+</button>
+<button onClick={()=>{setView(“manual”);setManualWeight(125);setManualPicks({});setAllResults({});}}
+style={{…s.btn,background:“rgba(255,255,255,0.08)”,color:”#ccc”,border:“1px solid rgba(255,255,255,0.15)”}}>
+🤼 MANUAL — Pick Every Match + Win Type
+</button>
+</div>
+<div style={{marginTop:28,padding:14,background:“rgba(255,255,255,0.02)”,borderRadius:8,textAlign:“left”,fontSize:10,color:”#666”,lineHeight:1.7}}>
+<strong style={{color:”#aaa”}}>Team Scoring:</strong><br/>
+Championship win = 1 adv pt · Consolation win = 0.5 adv pt<br/>
+<strong style={{color:”#aaa”}}>Win Type Bonuses:</strong> D = +0 · M (major) = +1 · TF (tech fall) = +1.5 · F (fall) = +2<br/>
+<strong style={{color:”#aaa”}}>Placement:</strong> 1st=16 · 2nd=12 · 3rd=10 · 4th=9 · 5th=7 · 6th=6 · 7th=4 · 8th=3<br/>
+<span style={{color:”#555”}}>Click a wrestler’s win type button to select. Click again to unselect. Use ✕ to clear a pick.</span>
+</div>
+</div>
+</div>
+);
+}
+
+// ─── RESULTS ────────────────────────────────────────────────────────────
+if(view===“results”){
+const maxScore=sorted[0]?.[1]||1;
+// Bonus point breakdown
+const bonusTotals={};
+WEIGHTS.forEach(wt=>{
+const r=allResults[wt]; if(!r)return;
+r.matchOrder.forEach(m=>{
+if(!m.winner)return;
+const b=WIN_TYPES[m.winType]?.bonus||0;
+if(b>0){bonusTotals[m.winner.team]=(bonusTotals[m.winner.team]||0)+b;}
+});
+});
+
+```
+return(
+  <div style={s.page}><Fonts/>
+    <div style={{maxWidth:960,margin:"0 auto"}}>
+      <div style={{textAlign:"center",marginBottom:20}}>
+        <div style={s.tag}>2026 NCAA WRESTLING CHAMPIONSHIPS</div>
+        <h1 style={{...s.title,fontSize:22}}>
+          {simMode==="chalk"?"CHALK SIM":simMode==="random"?"RANDOM SIM":"YOUR SIM"} — TEAM STANDINGS
+        </h1>
+      </div>
+      <div style={{display:"flex",gap:5,justifyContent:"center",marginBottom:16,flexWrap:"wrap"}}>
+        <button onClick={()=>setView("home")} style={s.btnSm}>← New Sim</button>
+        {simMode!=="manual"&&<button onClick={runRandom} style={s.btnSm}>🎲 Re-roll Random</button>}
+      </div>
+
+      <div style={{display:"flex",flexDirection:"column",gap:2,marginBottom:24}}>
+        {sorted.slice(0,30).map(([team,pts],idx)=>(
+          <div key={team} style={{display:"flex",alignItems:"center",gap:8,padding:"4px 10px",borderRadius:5,
+            background:idx<3?"rgba(74,222,128,0.04)":"transparent",
+            border:idx===0?"1px solid rgba(74,222,128,0.2)":"1px solid transparent"}}>
+            <span style={{fontSize:12,fontWeight:800,color:idx<3?"#4ADE80":"#555",minWidth:22}}>{idx+1}</span>
+            <span style={{background:tBg(team),color:tFg(team),padding:"2px 7px",borderRadius:3,fontSize:10,fontWeight:700,minWidth:120,textAlign:"center"}}>{team}</span>
+            <div style={{flex:1,height:5,background:"rgba(255,255,255,0.04)",borderRadius:3,overflow:"hidden"}}>
+              <div style={{width:`${(pts/maxScore)*100}%`,height:"100%",background:idx===0?"linear-gradient(90deg,#4ADE80,#22D3EE)":"rgba(255,255,255,0.1)",borderRadius:3}}/>
+            </div>
+            <span style={{fontSize:10,color:"#666",minWidth:40,textAlign:"right"}}>{bonusTotals[team]?`+${bonusTotals[team]}b`:""}</span>
+            <span style={{fontSize:13,fontWeight:800,color:idx<3?"#4ADE80":"#999",minWidth:42,textAlign:"right"}}>{pts}</span>
+          </div>
+        ))}
+      </div>
+
+      <div style={{borderTop:"1px solid rgba(255,255,255,0.08)",paddingTop:18}}>
+        <h2 style={{fontSize:13,fontWeight:700,color:"#4ADE80",marginBottom:10}}>ALL-AMERICANS BY WEIGHT</h2>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill, minmax(260px, 1fr))",gap:6}}>
+          {WEIGHTS.map(wt=>{
+            const r=allResults[wt]; if(!r)return null;
+            return(
+              <div key={wt} style={{background:"rgba(255,255,255,0.02)",borderRadius:6,padding:"7px 9px",border:"1px solid rgba(255,255,255,0.05)"}}>
+                <div style={{fontSize:11,fontWeight:800,color:"#4ADE80",marginBottom:3}}>{wt} LBS</div>
+                {[1,2,3,4,5,6,7,8].map(p=>{
+                  const w=r.places[p]; if(!w)return null;
+                  const pl=p===1?"🥇":p===2?"🥈":p===3?"🥉":`${p}th`;
+                  return(
+                    <div key={p} style={{display:"flex",alignItems:"center",gap:5,padding:"1px 0",fontSize:9}}>
+                      <span style={{minWidth:20,textAlign:"center",fontWeight:700}}>{pl}</span>
+                      <span style={{fontWeight:600,color:p<=3?"#fff":"#aaa"}}>{w.name}</span>
+                      <span style={{background:tBg(w.team),color:tFg(w.team),padding:"0 4px",borderRadius:2,fontSize:7,fontWeight:600}}>{w.team}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Win type breakdown */}
+      <div style={{borderTop:"1px solid rgba(255,255,255,0.08)",paddingTop:18,marginTop:20}}>
+        <h2 style={{fontSize:13,fontWeight:700,color:"#F59E0B",marginBottom:10}}>BONUS POINT BREAKDOWN (Top 10)</h2>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill, minmax(200px, 1fr))",gap:6}}>
+          {sorted.slice(0,10).map(([team])=>{
+            let falls=0,techs=0,majors=0,decs=0;
+            WEIGHTS.forEach(wt=>{
+              const r=allResults[wt]; if(!r)return;
+              r.matchOrder.forEach(m=>{
+                if(m.winner?.team===team){
+                  if(m.winType==="F")falls++;
+                  else if(m.winType==="TF")techs++;
+                  else if(m.winType==="M")majors++;
+                  else decs++;
+                }
+              });
+            });
+            return(
+              <div key={team} style={{background:"rgba(255,255,255,0.02)",borderRadius:5,padding:"5px 8px",fontSize:9,display:"flex",alignItems:"center",gap:6}}>
+                <span style={{background:tBg(team),color:tFg(team),padding:"1px 5px",borderRadius:3,fontSize:8,fontWeight:700,minWidth:80,textAlign:"center"}}>{team}</span>
+                <span title="Falls" style={{color:"#EF4444"}}>F:{falls}</span>
+                <span title="Tech Falls" style={{color:"#F59E0B"}}>TF:{techs}</span>
+                <span title="Majors" style={{color:"#3B82F6"}}>M:{majors}</span>
+                <span title="Decisions" style={{color:"#666"}}>D:{decs}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  </div>
+);
+```
+
+}
+
+// ─── MANUAL ─────────────────────────────────────────────────────────────
+if(view===“manual”){
+const ms=manualState;
+const matchList=ms?.matchList||[];
+const currentIdx=ms?.complete?matchList.length:ms?.cur??0;
+const currentMatch=matchList[currentIdx];
+const completedWeights=WEIGHTS.filter(w=>allResults[w]);
+
+```
+// Group past matches by round category
+const champMatches=matchList.slice(0,currentIdx).filter(m=>!m.isConso);
+const consoMatches=matchList.slice(0,currentIdx).filter(m=>m.isConso);
+
+return(
+  <div style={s.page}><Fonts/>
+    <div style={{maxWidth:960,margin:"0 auto"}}>
+      <div style={{textAlign:"center",marginBottom:10}}>
+        <div style={s.tag}>MANUAL BRACKET SIM</div>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:10,marginTop:4}}>
+          <span style={{fontSize:26,fontWeight:800}}>{manualWeight} LBS</span>
+          <span style={{fontSize:10,color:"#888",background:"rgba(255,255,255,0.05)",padding:"2px 6px",borderRadius:3}}>
+            {currentIdx}/~59
+          </span>
+        </div>
+      </div>
+
+      {/* Weight tabs */}
+      <div style={{display:"flex",gap:2,flexWrap:"wrap",justifyContent:"center",marginBottom:12}}>
+        {WEIGHTS.map(w=>{
+          const done=!!allResults[w]; const active=w===manualWeight;
+          return(
+            <button key={w} onClick={()=>{if(done||active)setManualWeight(w);}}
+              style={{padding:"3px 8px",borderRadius:4,fontSize:10,fontWeight:700,fontFamily:"inherit",
+                cursor:done||active?"pointer":"default",
+                background:active?"rgba(74,222,128,0.2)":done?"rgba(74,222,128,0.06)":"rgba(255,255,255,0.02)",
+                color:active?"#4ADE80":done?"#6EE7B7":"#444",
+                border:active?"1px solid rgba(74,222,128,0.3)":"1px solid rgba(255,255,255,0.04)"}}>
+              {done?"✓ ":""}{w}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Quick action buttons */}
+      <div style={{display:"flex",gap:5,justifyContent:"center",marginBottom:12,flexWrap:"wrap"}}>
+        <button onClick={()=>{
+          const np={...manualPicks};
+          const fn=(a,b,id)=>{const k=`${manualWeight}-${id}`;if(np[k]===undefined){const w=a.seed<=b.seed?a:b;np[k]={seed:w.seed,winType:"D"};}return{winner:np[k].seed===a.seed?a:b,winType:np[k].winType};};
+          try{simulate(manualWeight,fn);}catch(e){} setManualPicks(np);
+        }} style={s.btnSm}>⚡ Auto-fill Chalk</button>
+        <button onClick={()=>{
+          const np={...manualPicks};
+          const fn=(a,b,id)=>{const k=`${manualWeight}-${id}`;if(np[k]===undefined){const{winner,winType}=randomPick(a,b);np[k]={seed:winner.seed,winType};}return{winner:np[k].seed===a.seed?a:b,winType:np[k].winType};};
+          try{simulate(manualWeight,fn);}catch(e){} setManualPicks(np);
+        }} style={s.btnSm}>🎲 Auto-fill Random</button>
+        <button onClick={()=>{
+          const np={...manualPicks}; Object.keys(np).forEach(k=>{if(k.startsWith(`${manualWeight}-`))delete np[k];}); setManualPicks(np);
+        }} style={s.btnSm}>↺ Reset Weight</button>
+      </div>
+
+      {/* Current match to pick */}
+      {currentMatch&&!ms?.complete&&(
+        <div style={{maxWidth:380,margin:"0 auto 14px",padding:12,background:"rgba(74,222,128,0.03)",borderRadius:8,border:"1px solid rgba(74,222,128,0.12)"}}>
+          <div style={{fontSize:9,fontWeight:700,color:currentMatch.isConso?"#F59E0B":"#818CF8",letterSpacing:1,marginBottom:6}}>
+            PICK WINNER — {currentMatch.label} {currentMatch.isConso?"(CONSOLATION)":"(CHAMPIONSHIP)"}
+          </div>
+          <div style={{fontSize:8,color:"#666",marginBottom:6}}>Select a win type to pick the winner. Click the same button again to unselect.</div>
+          {[currentMatch.a,currentMatch.b].map(w=>(
+            <div key={w.seed} style={{marginBottom:6,background:"rgba(255,255,255,0.03)",borderRadius:6,padding:8}}>
+              <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:4}}>
+                <span style={{...s.seedBadge,fontSize:10}}>{w.seed}</span>
+                <span style={{fontSize:12,fontWeight:700,flex:1}}>{w.name}</span>
+                <span style={{fontSize:9,background:tBg(w.team),color:tFg(w.team),padding:"1px 6px",borderRadius:3,fontWeight:600}}>{w.team}</span>
+                <span style={{fontSize:9,opacity:0.4}}>{w.record}</span>
+              </div>
+              <div style={{display:"flex",gap:4}}>
+                {Object.entries(WIN_TYPES).map(([key,wt])=>{
+                  const pick=manualPicks[currentMatch.id];
+                  const active=pick?.seed===w.seed&&pick?.winType===key;
+                  return(
+                    <button key={key} onClick={()=>handlePick(currentMatch.id, w.seed, key)}
+                      title={`${w.name} wins by ${wt.full}${wt.bonus>0?` (+${wt.bonus} bonus pts)`:""}`}
+                      style={{
+                        flex:1,padding:"6px 4px",borderRadius:5,fontSize:11,fontWeight:800,fontFamily:"inherit",
+                        cursor:"pointer",transition:"all 0.12s",
+                        background:active?"#4ADE80":"rgba(255,255,255,0.06)",
+                        color:active?"#000":"#888",
+                        border:active?"2px solid #4ADE80":"2px solid rgba(255,255,255,0.08)",
+                      }}>
+                      {key}
+                      <div style={{fontSize:7,fontWeight:400,opacity:0.7,marginTop:1}}>{wt.full}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Weight complete */}
+      {ms?.complete&&(
+        <div style={{textAlign:"center",marginBottom:14}}>
+          <div style={{fontSize:12,color:"#4ADE80",fontWeight:700,marginBottom:6}}>✓ {manualWeight} LBS COMPLETE</div>
+          <button onClick={completeManualWeight}
+            style={{...s.btn,maxWidth:320,background:"linear-gradient(135deg,#4ADE80,#22D3EE)",color:"#000"}}>
+            {WEIGHTS.indexOf(manualWeight)<WEIGHTS.length-1
+              ?`NEXT → ${WEIGHTS[WEIGHTS.indexOf(manualWeight)+1]} LBS`
+              :"VIEW FINAL STANDINGS →"}
+          </button>
+        </div>
+      )}
+
+      {/* Completed matches */}
+      {(champMatches.length>0||consoMatches.length>0)&&(
+        <div>
+          {champMatches.length>0&&(
+            <div style={{marginBottom:10}}>
+              <div style={{fontSize:9,fontWeight:700,color:"#818CF8",letterSpacing:1,marginBottom:4}}>CHAMPIONSHIP BRACKET</div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(210px,1fr))",gap:3}}>
+                {champMatches.map(m=><MatchCard key={m.id} match={m} pickable={true} showWinTypes={false}/>)}
+              </div>
+            </div>
+          )}
+          {consoMatches.length>0&&(
+            <div style={{marginBottom:10}}>
+              <div style={{fontSize:9,fontWeight:700,color:"#F59E0B",letterSpacing:1,marginBottom:4}}>CONSOLATION BRACKET</div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(210px,1fr))",gap:3}}>
+                {consoMatches.map(m=><MatchCard key={m.id} match={m} pickable={true} showWinTypes={false}/>)}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Nav */}
+      <div style={{display:"flex",gap:5,justifyContent:"center",marginTop:14,paddingBottom:40,flexWrap:"wrap"}}>
+        <button onClick={()=>setView("home")} style={s.btnSm}>← Home</button>
+        {completedWeights.length>0&&<button onClick={()=>{setSimMode("manual");setView("results");}} style={s.btnSm}>Preview Standings</button>}
+      </div>
+    </div>
+  </div>
+);
+```
+
+}
+return null;
+}
+
+function Fonts(){return (<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>);}
+const s={
+page:{minHeight:“100vh”,background:”#0a0a0a”,color:”#eee”,fontFamily:”‘JetBrains Mono’,monospace”,padding:16},
+tag:{fontSize:9,letterSpacing:3,color:”#4ADE80”,fontWeight:600},
+title:{fontSize:24,fontWeight:800,margin:“6px 0 4px”,background:“linear-gradient(135deg,#fff,#4ADE80)”,WebkitBackgroundClip:“text”,WebkitTextFillColor:“transparent”},
+btn:{padding:“11px 18px”,borderRadius:8,fontWeight:800,fontSize:12,border:“none”,cursor:“pointer”,fontFamily:“inherit”,letterSpacing:0.5,width:“100%”},
+btnSm:{padding:“5px 12px”,borderRadius:5,fontSize:9,fontWeight:700,fontFamily:“inherit”,cursor:“pointer”,background:“rgba(255,255,255,0.06)”,color:”#aaa”,border:“1px solid rgba(255,255,255,0.08)”},
+matchCard:{display:“flex”,flexDirection:“column”,gap:1,background:“rgba(255,255,255,0.015)”,borderRadius:5,padding:4},
+slot:{display:“flex”,alignItems:“center”,gap:4,padding:“3px 6px”,borderRadius:4,fontSize:10,fontFamily:“inherit”,textAlign:“left”,transition:“all 0.12s”},
+seedBadge:{fontSize:8,fontWeight:800,background:“rgba(255,255,255,0.1)”,borderRadius:2,padding:“0 3px”,minWidth:16,textAlign:“center”},
+};
